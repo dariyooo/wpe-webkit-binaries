@@ -36,5 +36,6 @@ jobs:
 
       - name: Check the archive against the flatpak runtime
         run: |
+          sudo apt-get update
           sudo apt-get install -y flatpak
           ./check_flatpak.sh out/wpe_webkit_linux_${{ matrix.arch }}
