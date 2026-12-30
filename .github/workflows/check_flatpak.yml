@@ -1,0 +1,41 @@
+name: Check flatpak runtime
+
+# Runs the flatpak check on the archives of the newest release, without building.
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - check_flatpak.sh
+      - versions.env
+      - .github/workflows/check_flatpak.yml
+
+jobs:
+  check:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: x64
+            runner: ubuntu-22.04
+          - arch: arm64
+            runner: ubuntu-22.04-arm
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Read the versions
+        run: grep -E "^[A-Z_]+=" versions.env >> "$GITHUB_ENV"
+
+      - name: Download the newest release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p out
+          gh release download "wpe-webkit-$WPE_VERSION" --pattern "wpe_webkit_linux_${{ matrix.arch }}.tar.xz" --dir out
+          tar -xf out/wpe_webkit_linux_${{ matrix.arch }}.tar.xz -C out
+
+      - name: Check the archive against the flatpak runtime
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y flatpak
+          ./check_flatpak.sh out/wpe_webkit_linux_${{ matrix.arch }}

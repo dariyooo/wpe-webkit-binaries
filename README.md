@@ -2,7 +2,7 @@
 
 Prebuilt [WPE WebKit](https://wpewebkit.org) for Linux, x64 and arm64, with libwpe and WPEBackend-fdo. Built for `flutter_inappwebview_linux`, which needs WPE 2.40 or newer, a version no Ubuntu release packages.
 
-One archive per architecture works on Ubuntu 22.04 and later and inside the `org.freedesktop.Platform` flatpak runtime named in `versions.env`, which CI checks on every build.
+One archive per architecture works on Ubuntu 22.04 and later and inside the flatpak runtime named in `versions.env` (`org.gnome.Platform//51`), which CI checks on every build. GNOME 51 only has `libxml2.so.16`, so the flatpak that uses the archive builds `libxml2.so.2`, `libxslt.so.1` and `libexslt.so.0` itself; the check counts exactly those (`FLATPAK_APP_LIBRARIES`) as present and fails on every other missing library.
 
 ## Using an archive
 
